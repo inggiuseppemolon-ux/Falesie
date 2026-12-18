@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 /* layout: mappa schematica + scheda falesia affiancate, elenco vie sotto */
-:root{--bg:#f3f4f1;--panel:#fff;--fg:#1d2529;--mut:#5d6a70;--line:#d5dad8;--water:#a9cfe0;--land:#e6e8e0;--route:#cf4420;--onroute:#fff;--head:'Barlow Condensed','Arial Narrow',sans-serif}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12181b;--panel:#1b2327;--fg:#e6ebec;--mut:#9aa8ae;--line:#323d42;--water:#1f4558;--land:#222b2a;--route:#ff7a50;--onroute:#1b0b05;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#12181b;--panel:#1b2327;--fg:#e6ebec;--mut:#9aa8ae;--line:#323d42;--water:#1f4558;--land:#222b2a;--route:#ff7a50;--onroute:#1b0b05;color-scheme:dark}
+:root{--bg:#f3f4f1;--panel:#fff;--fg:#1d2529;--mut:#5d6a70;--line:#d5dad8;--water:#a9cfe0;--sea:#dcebf1;--land:#e6e8e0;--route:#cf4420;--onroute:#fff;--head:'Barlow Condensed','Arial Narrow',sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12181b;--panel:#1b2327;--fg:#e6ebec;--mut:#9aa8ae;--line:#323d42;--water:#1f4558;--sea:#16262e;--land:#222b2a;--route:#ff7a50;--onroute:#1b0b05;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12181b;--panel:#1b2327;--fg:#e6ebec;--mut:#9aa8ae;--line:#323d42;--water:#1f4558;--sea:#16262e;--land:#222b2a;--route:#ff7a50;--onroute:#1b0b05;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 Barlow,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 main{max-width:1080px;margin:0 auto;padding-block:20px 40px;display:grid;gap:18px}
 h1,h2,h3{font-family:var(--head);margin:0;line-height:1.1;text-wrap:balance}
@@ -41,6 +41,18 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.fg label{display:grid;gap:2px;font-size:13px;color:var(--mut)}.fg select{color:var(--fg);font-size:15px;min-width:0}
 .chk{gap:8px 16px;align-items:center}#res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}#res button{text-align:left;padding:10px}#res b{font:700 1.25rem var(--head);display:block}#res span{display:block;font-size:13px;color:var(--mut)}
 .pin.off{opacity:.25}
+svg#map{display:block;width:100%;height:auto;touch-action:manipulation}
+.pin .sc,.mb .sc,.zl .sc{transform:scale(calc(var(--s,1)*var(--k,1)))}
+svg .sea{fill:var(--sea)}svg .it{fill:var(--land);stroke:var(--line);stroke-width:1px;vector-effect:non-scaling-stroke}
+svg .lake{fill:var(--water)}svg .riv{fill:none;stroke:var(--water);stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lv2 .riv{stroke-width:8px}
+.lv0 .pin,.lv0 .zl,.lv1 .mb,.lv2 .mb,.lv2 .zl{display:none}
+.lv1 .pin{--k:.42}.lv1 .pin.z0 circle{fill:#cf4420}.lv1 .pin.z1 circle{fill:#2a86c4}.lv1 .pin.z2 circle{fill:#2f9a55}.lv1 .pin.z3 circle{fill:#a554c0}.lv1 .pin.z4 circle{fill:#c7961a}.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}.lv1 .pin text{display:none}.lv2 .pin{--k:1}
+.mb,.zl{cursor:pointer}.mb circle{fill:var(--route);stroke:var(--panel);stroke-width:2px}
+.mb text:not(.zlt){fill:var(--onroute);font:700 15px var(--head);text-anchor:middle}
+.zlt{fill:var(--fg);font:600 13px var(--head);text-anchor:middle;stroke:var(--land);stroke-width:4px;paint-order:stroke}
+.pin .lbl{display:none}.lv2 .pin.on .lbl{display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #topo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-bottom:12px}
 figure{margin:0;min-width:0}figure button{padding:0;width:100%;background:#fff}figure img{display:block;margin:auto;max-height:340px;max-width:100%;width:auto;height:auto}
 dialog{padding:8px;max-width:96vw;max-height:94vh;background:var(--panel);color:var(--fg);border:1px solid var(--line)}
@@ -63,7 +75,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 <p class="mut" id="fcount" aria-live="polite"></p><div id="res"></div>
 <p class="mut">Il meteo non è in tempo reale: controlla le previsioni e scegli la giornata. Sole del mattino o del pomeriggio è dedotto dall'esposizione. Sono escluse dal conteggio le vie con avvisi (chiodatura vecchia, schiodate, vegetazione).</p></section>
 <div class="two">
-<section class="box"><div class="row" id="zones" style="margin-bottom:8px"></div><svg id="map" viewBox="0 0 500 440" aria-label="Mappa schematica delle falesie"></svg><p class="mut">Mappa schematica a zone: le posizioni sono indicative e non servono per orientarsi. Tocca un numero.</p><div class="row" id="list"></div></section>
+<section class="box"><div id="zones" style="display:grid;gap:6px;margin-bottom:8px"></div><svg id="map" viewBox="0 0 500 440" aria-label="Mappa schematica delle falesie"></svg><p class="mut">Mappa schematica dell'Italia con le falesie raggruppate per area e zona: tocca l'area o la zona per ingrandire, poi un numero. Le posizioni sono indicative.</p><div class="row" id="list"></div></section>
 <section class="box" id="card"></section>
 </div>
 <section class="box">
@@ -97,24 +109,46 @@ const val=g=>G.indexOf(g.split('/')[0]);
 let cur=F[0].id,cs=null;
 $('tot').textContent=R.filter(r=>!r.ext).length;
 for(const[id,d] of [['lo',0],['hi',G.length-1]]){G.forEach((g,i)=>$(id).add(new Option(g,i)));$(id).value=d}
-const ZN=[['Lago e Ceraino',1,7],['Adige sud',8,20],['Adige nord',21,30],['Valpolicella e Valpantena',31,35],['Ceredo e Lessinia',36,42]];
+const ZN=[['Lago e Ceraino',1,7,0],['Adige sud',8,20,0],['Adige nord',21,30,0],['Valpolicella e Valpantena',31,35,0],['Ceredo e Lessinia',36,42,0]];
+const MC=['Veneto e Trentino'],ZC=['#cf4420','#2a86c4','#2f9a55','#a554c0','#c7961a'];
 const zoneOf=f=>ZN.findIndex(([,a,b])=>+f.n>=a&&+f.n<=b);
-const LAKE=[[10.60,45.70],[10.692,45.70],[10.692,45.648],[10.690,45.615],[10.676,45.590],[10.672,45.575],[10.690,45.578],[10.712,45.574],[10.722,45.565],[10.725,45.540],[10.732,45.503],[10.60,45.503]];
-const RIVER=[[10.885,45.72],[10.878,45.695],[10.870,45.675],[10.866,45.660],[10.862,45.648],[10.848,45.610],[10.832,45.590],[10.818,45.578],[10.834,45.566],[10.838,45.556],[10.824,45.544],[10.815,45.525],[10.825,45.503]];
-let zone=zoneOf(F.find(f=>f.id==cur)),okIds=null;
-function proj(z){const fs=F.filter(f=>zoneOf(f)==z),xs=fs.map(f=>f.x),ys=fs.map(f=>f.y);
- const x0=Math.min(...xs)-.014,x1=Math.max(...xs)+.014,y0=Math.min(...ys)-.011,y1=Math.max(...ys)+.011,k=Math.cos(45.6*Math.PI/180),
- sc=Math.min(500/((x1-x0)*k),440/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;
- return{px:x=>250+(x-cx)*k*sc,py:y=>220-(y-cy)*sc}}
-function drawMap(){const{px,py}=proj(zone),P=a=>a.map(([x,y],i)=>(i?'L':'M')+px(x).toFixed(0)+' '+py(y).toFixed(0)).join('');
+const MAINL=[[6.6,45.1],[6.8,45.8],[7.9,45.9],[8.5,46.4],[9.3,46.5],[10.1,46.6],[10.5,46.85],[11.2,46.95],[12.2,47.0],[13.0,46.6],[13.7,46.5],[13.6,45.8],[13.8,45.6],[13.5,45.7],[12.4,45.2],[12.3,44.8],[12.4,44.2],[13.6,43.6],[14.0,42.7],[14.7,42.1],[15.5,41.95],[16.1,41.9],[16.0,41.4],[17.2,41.0],[18.5,40.2],[18.4,39.8],[17.9,40.3],[17.2,40.4],[16.6,40.2],[16.5,39.6],[17.1,39.0],[16.5,38.4],[16.0,37.95],[15.7,38.0],[15.8,38.7],[16.2,38.9],[15.9,39.9],[15.7,40.1],[14.9,40.2],[14.3,40.8],[13.7,41.2],[12.7,41.5],[12.2,41.8],[11.2,42.4],[10.5,42.9],[10.3,43.5],[9.9,44.1],[9.0,44.4],[8.0,43.9],[7.5,43.8],[6.9,44.2]];
+const SICIL=[[12.4,37.9],[13.4,38.2],[15.6,38.3],[15.2,37.3],[15.1,36.7],[14.4,36.8],[12.7,37.6]];
+const SARD=[[8.2,41.1],[9.2,41.2],[9.7,40.5],[9.6,39.2],[8.5,39.0],[8.4,40.0]];
+const GARDA=[[10.87,45.88],[10.80,45.76],[10.72,45.62],[10.70,45.57],[10.73,45.52],[10.72,45.45],[10.62,45.48],[10.52,45.47],[10.50,45.60],[10.62,45.70],[10.76,45.82],[10.84,45.90]];
+const ADIGE=[[11.15,46.30],[11.12,46.07],[11.04,45.88],[11.0,45.78],[10.92,45.73],[10.885,45.72],[10.878,45.695],[10.870,45.675],[10.866,45.660],[10.862,45.648],[10.848,45.610],[10.832,45.590],[10.818,45.578],[10.834,45.566],[10.838,45.556],[10.824,45.544],[10.815,45.525],[10.825,45.503],[10.88,45.47],[10.99,45.44],[11.15,45.40],[11.5,45.25]];
+const gx=lo=>(lo-6)*7200,gy=la=>(47.3-la)*10000,gp=([lo,la])=>[gx(lo),gy(la)];
+const dpath=a=>a.map((p,i)=>(i?'L':'M')+gp(p).map(v=>v.toFixed(0)).join(' ')).join('');
+const cen=fs=>[fs.reduce((t,f)=>t+gx(f.x),0)/fs.length,fs.reduce((t,f)=>t+gy(f.y),0)/fs.length];
+function boxOf(pts,pad){const R=500/440,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let w=Math.max((Math.max(...xs)-Math.min(...xs))*(1+pad),900),h=Math.max((Math.max(...ys)-Math.min(...ys))*(1+pad),900/R);
+ if(w/h<R)w=h*R;else h=w/R;const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;return[cx-w/2,cy-h/2,w,h]}
+let lvl=0,mac=0,zone=zoneOf(F.find(f=>f.id==cur)),okIds=null,vb=null,raf=0;
+function viewFor(){if(lvl==0)return boxOf(MAINL.concat(SICIL,SARD).map(gp),.06);
+ const fs=lvl==1?F.filter(f=>ZN[zoneOf(f)][3]==mac):F.filter(f=>zoneOf(f)==zone);return boxOf(fs.map(f=>[gx(f.x),gy(f.y)]),lvl==1?.3:.5)}
+function setVB(b){vb=b;const m=$('map');m.setAttribute('viewBox',b.join(' '));m.style.setProperty('--s',b[2]/(m.clientWidth||400))}
+function animateTo(t){cancelAnimationFrame(raf);if(!vb||matchMedia('(prefers-reduced-motion:reduce)').matches){setVB(t);return}
+ const a=vb,t0=performance.now(),ca=[a[0]+a[2]/2,a[1]+a[3]/2],ct=[t[0]+t[2]/2,t[1]+t[3]/2];
+ const step=n=>{let k=Math.min(1,(n-t0)/600);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const w=a[2]*Math.pow(t[2]/a[2],k),h=a[3]*Math.pow(t[3]/a[3],k),cx=ca[0]+(ct[0]-ca[0])*k,cy=ca[1]+(ct[1]-ca[1])*k;
+  setVB([cx-w/2,cy-h/2,w,h]);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function go(l,m,z){lvl=l;if(m!=null)mac=m;if(z!=null)zone=z;drawMap();animateTo(viewFor())}
+function buildMap(){const mc=cen(F),zc=ZN.map((_,i)=>F.filter(f=>zoneOf(f)==i));
+ let h=`<rect class="sea" x="-300000" y="-300000" width="900000" height="900000"/>`+[MAINL,SICIL,SARD].map(a=>`<path class="it" d="${dpath(a)}Z"/>`).join('')+`<path class="lake" d="${dpath(GARDA)}Z"/><path class="riv" d="${dpath(ADIGE)}"/>`;
+ h+=MC.map((n,i)=>{const fs=F.filter(f=>ZN[zoneOf(f)][3]==i),c=cen(fs);return`<g class="mb" data-m="${i}" tabindex="0" role="button" aria-label="${n}" transform="translate(${c[0]} ${c[1]})"><g class="sc"><circle r="19"/><text y="5">${fs.length}</text><text class="zlt" y="40">${n}</text></g></g>`}).join('');
+ h+=F.map(f=>{const z=zoneOf(f),c=cen(zc[z]),x=gx(f.x),y=gy(f.y),l=x>c[0];return`<g class="pin z${z}" data-f="${f.id}" tabindex="0" role="button" aria-label="${f.name.replace(/"/g,'')}" transform="translate(${x} ${y})"><g class="sc"><circle r="13"/><text y="4.5">${f.n}</text><text class="lbl" x="${l?-18:18}" y="4" text-anchor="${l?'end':'start'}">${f.name}</text></g></g>`}).join('');
+ $('map').innerHTML=h}
+function drawMap(){const m=$('map');m.setAttribute('class','lv'+lvl);
+ m.querySelectorAll('.pin').forEach(p=>{const f=p.dataset.f,ff=F.find(x=>x.id==f);p.style.display=lvl==2&&zoneOf(ff)!=zone?'none':'';p.classList.toggle('on',lvl>0&&f==cur);p.classList.toggle('off',!!okIds&&!okIds.has(f))});
+ const chip=(t,on,fn,sw)=>{const b=el('button',t);b.type='button';if(sw!=null){const i=el('i',null,'sw');i.style.background=ZC[sw];b.prepend(i)}b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
+ const r1=el('div',null,'row'),r2=el('div',null,'row');
+ r1.append(chip('Italia',lvl==0,()=>go(0)),...MC.map((n,i)=>chip(n,lvl>=1&&mac==i&&lvl==1,()=>go(1,i))));
+ if(lvl>=1)r2.append(...ZN.map((z,i)=>z[3]==mac?chip(z[0],lvl==2&&zone==i,()=>go(2,mac,i),i):null).filter(Boolean));
+ $('zones').replaceChildren(...(lvl>=1?[r1,r2]:[r1]));
  const fs=F.filter(f=>zoneOf(f)==zone);
- $('map').innerHTML=`<rect width="500" height="440" style="fill:var(--land)"/><path style="fill:var(--water)" d="${P(LAKE)}Z"/><path style="fill:none;stroke:var(--water);stroke-width:8;stroke-linejoin:round" d="${P(RIVER)}"/><text class="geo" x="14" y="24">${ZN[zone][0]}</text><text class="geo" x="470" y="20">N ↑</text>`+
- fs.map(f=>{const x=px(f.x),y=py(f.y),on=f.id==cur,l=x>320;return`<g class="pin${on?' on':''}${okIds&&!okIds.has(f.id)?' off':''}" data-f="${f.id}" tabindex="0" role="button" aria-label="${f.name.replace(/"/g,'')}"><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y+4.5}">${f.n}</text></g>`+(on?`<text class="lbl" x="${x+(l?-18:18)}" y="${y+4}" text-anchor="${l?'end':'start'}">${f.name}</text>`:'')}).join('');
- $('zones').replaceChildren(...ZN.map(([n],i)=>{const b=el('button',n);b.type='button';b.setAttribute('aria-pressed',i==zone);b.onclick=()=>{zone=i;drawMap()};return b}));
- $('list').replaceChildren(...fs.map(f=>{const b=el('button',f.n+' '+f.name);b.type='button';b.setAttribute('aria-pressed',f.id==cur);b.onclick=()=>pick(f.id);return b}))}
-function pick(id){cur=id;zone=zoneOf(F.find(f=>f.id==id));cs=null;$('q').value='';card();secs();draw()}
-$('map').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)pick(g.dataset.f)});
-$('map').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g.dataset.f)}});
+ $('list').replaceChildren(...(lvl==2?fs.map(f=>{const b=el('button',f.n+' '+f.name);b.type='button';b.setAttribute('aria-pressed',f.id==cur);b.onclick=()=>pick(f.id);return b}):[el('p','Scegli un\'area e poi una zona per ingrandire la mappa e vedere l\'elenco delle falesie.','mut')]))}
+function pick(id){cur=id;zone=zoneOf(F.find(f=>f.id==id));mac=ZN[zone][3];cs=null;$('q').value='';lvl=2;card();secs();draw();animateTo(viewFor())}
+$('map').addEventListener('click',e=>{const g=e.target.closest('.pin,.mb,.zl');if(!g)return;if(g.classList.contains('pin'))pick(g.dataset.f);else if(g.classList.contains('mb'))go(1,+g.dataset.m);else go(2,ZN[+g.dataset.z][3],+g.dataset.z)});
+$('map').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){const g=e.target.closest('.pin,.mb,.zl');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
+buildMap();lvl=0;setVB(viewFor());addEventListener('resize',()=>vb&&setVB(vb));
 function card(){const f=F.find(f=>f.id==cur),c=$('card');c.replaceChildren();
  c.append(el('div',f.area,'mut'),el('h2',f.name));
  const dl=el('dl');[['Quota',f.alt||'–'],['Esposizione',f.esp],['Avvicinamento',f.avv],['Quando',f.per],['Famiglie',f.fam],['Roccia','Calcare']].forEach(([a,b])=>dl.append(el('dt',a),el('dd',b)));
