@@ -2,7 +2,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Falesie"><meta name="theme-color" content="#cf4420">
 <title>Falesie veronesi</title>
-<meta name="claude:search" content="Mappa interattiva di 42 falesie veronesi tra Lago di Garda, Val d'Adige, Valpolicella, Valpantena e Lessinia, divisa in cinque zone. Si scelgono falesia e settore per vedere vie, gradi e lunghezze; ci sono un filtro per trovare la falesia giusta, la ricerca delle vie e una cronologia della storia locale.">
+<meta name="claude:search" content="Mappa interattiva di 137 falesie tra Verona (Lago di Garda, Val d'Adige, Valpolicella, Lessinia) e Brescia (Maddalena, Iseo, Valle Camonica, Valle Trompia, Valle Sabbia, Garda bresciano), divise per area e zona. Si scelgono falesia e settore per vedere vie, gradi e lunghezze; ci sono un filtro per trovare la falesia giusta, la ricerca delle vie e una cronologia della storia locale.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -47,7 +47,8 @@ svg .sea{fill:var(--sea)}svg .it{fill:var(--land);stroke:var(--line);stroke-widt
 svg .lake{fill:var(--water)}svg .riv{fill:none;stroke:var(--water);stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .lv2 .riv{stroke-width:8px}
 .lv0 .pin,.lv0 .zl,.lv1 .mb,.lv2 .mb,.lv2 .zl{display:none}
-.lv1 .pin{--k:.42}.lv1 .pin.z0 circle{fill:#cf4420}.lv1 .pin.z1 circle{fill:#2a86c4}.lv1 .pin.z2 circle{fill:#2f9a55}.lv1 .pin.z3 circle{fill:#a554c0}.lv1 .pin.z4 circle{fill:#c7961a}.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}.lv1 .pin text{display:none}.lv2 .pin{--k:1}
+.lv1 .pin{--k:.42}.lv1 .pin circle{fill:var(--zc)}.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}.lv1 .pin text{display:none}.lv2 .pin{--k:1}
+
 .mb,.zl{cursor:pointer}.mb circle{fill:var(--route);stroke:var(--panel);stroke-width:2px}
 .mb text:not(.zlt){fill:var(--onroute);font:700 15px var(--head);text-anchor:middle}
 .zlt{fill:var(--fg);font:600 13px var(--head);text-anchor:middle;stroke:var(--land);stroke-width:4px;paint-order:stroke}
@@ -97,7 +98,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 </div>
 <p style="max-width:1080px;margin:0 auto;padding-bottom:30px"><label class="imp">Importa o aggiorna i dati<input type="file" id="file" accept=".json,application/json" hidden></label> <span id="msg" role="status"></span></p>
 <script>
-function start(D){const {RAW,F,X,IMG,BY}=D;document.getElementById('sub').textContent=D.SUB;
+function start(D){const {RAW,F,X,IMG,BY,GEO}=D;document.getElementById('sub').textContent=D.SUB;
 
 const R=[],S={};let sec;
 for(const l of RAW.trim().split('\n')){
@@ -109,9 +110,10 @@ const val=g=>G.indexOf(g.split('/')[0]);
 let cur=F[0].id,cs=null;
 $('tot').textContent=R.filter(r=>!r.ext).length;
 for(const[id,d] of [['lo',0],['hi',G.length-1]]){G.forEach((g,i)=>$(id).add(new Option(g,i)));$(id).value=d}
-const ZN=[['Lago e Ceraino',1,7,0],['Adige sud',8,20,0],['Adige nord',21,30,0],['Valpolicella e Valpantena',31,35,0],['Ceredo e Lessinia',36,42,0]];
-const MC=['Veneto e Trentino'],ZC=['#cf4420','#2a86c4','#2f9a55','#a554c0','#c7961a'];
-const zoneOf=f=>ZN.findIndex(([,a,b])=>+f.n>=a&&+f.n<=b);
+/*ENDGEO*/
+const ZN=GEO.ZN,MC=GEO.MC,ZC=ZN.map(z=>z[2]);
+/*ENDZ*/
+const zoneOf=f=>f.z;
 const MAINL=[[6.6,45.1],[6.8,45.8],[7.9,45.9],[8.5,46.4],[9.3,46.5],[10.1,46.6],[10.5,46.85],[11.2,46.95],[12.2,47.0],[13.0,46.6],[13.7,46.5],[13.6,45.8],[13.8,45.6],[13.5,45.7],[12.4,45.2],[12.3,44.8],[12.4,44.2],[13.6,43.6],[14.0,42.7],[14.7,42.1],[15.5,41.95],[16.1,41.9],[16.0,41.4],[17.2,41.0],[18.5,40.2],[18.4,39.8],[17.9,40.3],[17.2,40.4],[16.6,40.2],[16.5,39.6],[17.1,39.0],[16.5,38.4],[16.0,37.95],[15.7,38.0],[15.8,38.7],[16.2,38.9],[15.9,39.9],[15.7,40.1],[14.9,40.2],[14.3,40.8],[13.7,41.2],[12.7,41.5],[12.2,41.8],[11.2,42.4],[10.5,42.9],[10.3,43.5],[9.9,44.1],[9.0,44.4],[8.0,43.9],[7.5,43.8],[6.9,44.2]];
 const SICIL=[[12.4,37.9],[13.4,38.2],[15.6,38.3],[15.2,37.3],[15.1,36.7],[14.4,36.8],[12.7,37.6]];
 const SARD=[[8.2,41.1],[9.2,41.2],[9.7,40.5],[9.6,39.2],[8.5,39.0],[8.4,40.0]];
@@ -124,7 +126,7 @@ function boxOf(pts,pad){const R=500/440,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
  if(w/h<R)w=h*R;else h=w/R;const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;return[cx-w/2,cy-h/2,w,h]}
 let lvl=0,mac=0,zone=zoneOf(F.find(f=>f.id==cur)),okIds=null,vb=null,raf=0;
 function viewFor(){if(lvl==0)return boxOf(MAINL.concat(SICIL,SARD).map(gp),.06);
- const fs=lvl==1?F.filter(f=>ZN[zoneOf(f)][3]==mac):F.filter(f=>zoneOf(f)==zone);return boxOf(fs.map(f=>[gx(f.x),gy(f.y)]),lvl==1?.3:.5)}
+ const fs=lvl==1?F.filter(f=>ZN[zoneOf(f)][1]==mac):F.filter(f=>zoneOf(f)==zone);return boxOf(fs.map(f=>[gx(f.x),gy(f.y)]),lvl==1?.3:.5)}
 function setVB(b){vb=b;const m=$('map');m.setAttribute('viewBox',b.join(' '));m.style.setProperty('--s',b[2]/(m.clientWidth||400))}
 function animateTo(t){cancelAnimationFrame(raf);if(!vb||matchMedia('(prefers-reduced-motion:reduce)').matches){setVB(t);return}
  const a=vb,t0=performance.now(),ca=[a[0]+a[2]/2,a[1]+a[3]/2],ct=[t[0]+t[2]/2,t[1]+t[3]/2];
@@ -132,20 +134,20 @@ function animateTo(t){cancelAnimationFrame(raf);if(!vb||matchMedia('(prefers-red
   setVB([cx-w/2,cy-h/2,w,h]);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function go(l,m,z){lvl=l;if(m!=null)mac=m;if(z!=null)zone=z;drawMap();animateTo(viewFor())}
 function buildMap(){const mc=cen(F),zc=ZN.map((_,i)=>F.filter(f=>zoneOf(f)==i));
- let h=`<rect class="sea" x="-300000" y="-300000" width="900000" height="900000"/>`+[MAINL,SICIL,SARD].map(a=>`<path class="it" d="${dpath(a)}Z"/>`).join('')+`<path class="lake" d="${dpath(GARDA)}Z"/><path class="riv" d="${dpath(ADIGE)}"/>`;
- h+=MC.map((n,i)=>{const fs=F.filter(f=>ZN[zoneOf(f)][3]==i),c=cen(fs);return`<g class="mb" data-m="${i}" tabindex="0" role="button" aria-label="${n}" transform="translate(${c[0]} ${c[1]})"><g class="sc"><circle r="19"/><text y="5">${fs.length}</text><text class="zlt" y="40">${n}</text></g></g>`}).join('');
- h+=F.map(f=>{const z=zoneOf(f),c=cen(zc[z]),x=gx(f.x),y=gy(f.y),l=x>c[0];return`<g class="pin z${z}" data-f="${f.id}" tabindex="0" role="button" aria-label="${f.name.replace(/"/g,'')}" transform="translate(${x} ${y})"><g class="sc"><circle r="13"/><text y="4.5">${f.n}</text><text class="lbl" x="${l?-18:18}" y="4" text-anchor="${l?'end':'start'}">${f.name}</text></g></g>`}).join('');
+ let h=`<rect class="sea" x="-300000" y="-300000" width="900000" height="900000"/>`+[MAINL,SICIL,SARD].map(a=>`<path class="it" d="${dpath(a)}Z"/>`).join('')+`<path class="lake" d="${dpath(GARDA)}Z"/><path class="riv" d="${dpath(ADIGE)}"/>`+GEO.SHAPES.map(s=>`<path class="${s.c}" d="${dpath(s.p)}${s.c=='riv'?'':'Z'}"/>`).join('');
+ h+=MC.map((n,i)=>{const fs=F.filter(f=>ZN[zoneOf(f)][1]==i),c=cen(fs);return`<g class="mb" data-m="${i}" tabindex="0" role="button" aria-label="${n}" transform="translate(${c[0]} ${c[1]})"><g class="sc"><circle r="19"/><text y="5">${fs.length}</text><text class="zlt" y="40">${n}</text></g></g>`}).join('');
+ h+=F.map(f=>{const z=zoneOf(f),c=cen(zc[z]),x=gx(f.x),y=gy(f.y),l=x>c[0];return`<g class="pin z${z}" style="--zc:${ZC[z]}" data-f="${f.id}" tabindex="0" role="button" aria-label="${f.name.replace(/"/g,'')}" transform="translate(${x} ${y})"><g class="sc"><circle r="13"/><text y="4.5">${f.n}</text><text class="lbl" x="${l?-18:18}" y="4" text-anchor="${l?'end':'start'}">${f.name}</text></g></g>`}).join('');
  $('map').innerHTML=h}
 function drawMap(){const m=$('map');m.setAttribute('class','lv'+lvl);
  m.querySelectorAll('.pin').forEach(p=>{const f=p.dataset.f,ff=F.find(x=>x.id==f);p.style.display=lvl==2&&zoneOf(ff)!=zone?'none':'';p.classList.toggle('on',lvl>0&&f==cur);p.classList.toggle('off',!!okIds&&!okIds.has(f))});
  const chip=(t,on,fn,sw)=>{const b=el('button',t);b.type='button';if(sw!=null){const i=el('i',null,'sw');i.style.background=ZC[sw];b.prepend(i)}b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
  const r1=el('div',null,'row'),r2=el('div',null,'row');
  r1.append(chip('Italia',lvl==0,()=>go(0)),...MC.map((n,i)=>chip(n,lvl>=1&&mac==i&&lvl==1,()=>go(1,i))));
- if(lvl>=1)r2.append(...ZN.map((z,i)=>z[3]==mac?chip(z[0],lvl==2&&zone==i,()=>go(2,mac,i),i):null).filter(Boolean));
+ if(lvl>=1)r2.append(...ZN.map((z,i)=>z[1]==mac?chip(z[0],lvl==2&&zone==i,()=>go(2,mac,i),i):null).filter(Boolean));
  $('zones').replaceChildren(...(lvl>=1?[r1,r2]:[r1]));
  const fs=F.filter(f=>zoneOf(f)==zone);
  $('list').replaceChildren(...(lvl==2?fs.map(f=>{const b=el('button',f.n+' '+f.name);b.type='button';b.setAttribute('aria-pressed',f.id==cur);b.onclick=()=>pick(f.id);return b}):[el('p','Scegli un\'area e poi una zona per ingrandire la mappa e vedere l\'elenco delle falesie.','mut')]))}
-function pick(id){cur=id;zone=zoneOf(F.find(f=>f.id==id));mac=ZN[zone][3];cs=null;$('q').value='';lvl=2;card();secs();draw();animateTo(viewFor())}
+function pick(id){cur=id;zone=zoneOf(F.find(f=>f.id==id));mac=ZN[zone][1];cs=null;$('q').value='';lvl=2;card();secs();draw();animateTo(viewFor())}
 $('map').addEventListener('click',e=>{const g=e.target.closest('.pin,.mb,.zl');if(!g)return;if(g.classList.contains('pin'))pick(g.dataset.f);else if(g.classList.contains('mb'))go(1,+g.dataset.m);else go(2,ZN[+g.dataset.z][3],+g.dataset.z)});
 $('map').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){const g=e.target.closest('.pin,.mb,.zl');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
 buildMap();lvl=0;setVB(viewFor());addEventListener('resize',()=>vb&&setVB(vb));
@@ -191,7 +193,7 @@ function find(){const v=i=>$(i).value,c=i=>$(i).checked;let lo=+v('flo'),hi=+v('
  out.sort((a,b)=>b.n-a.n||b.x.st[0]-a.x.st[0]);
  $('fcount').textContent=out.length?out.length+(out.length==1?' falesia adatta':' falesie adatte')+', ordinate per numero di vie nel tuo grado':'Nessuna falesia con tutti questi filtri. Togline uno.';
  $('res').replaceChildren(...out.map(({f,x,n})=>{const b=el('button');b.type='button';
-  b.append(el('b',f.n+' '+f.name),el('span',n+(n==1?' via':' vie')+' tra '+G[lo]+' e '+G[hi]),el('span',f.esp.split(' (')[0]+' · '+x.min+' min · bellezza '+x.st[0]+'/4'));
+  b.append(el('b',f.n+' '+f.name),el('span',n+(n==1?' via':' vie')+' tra '+G[lo]+' e '+G[hi]),el('span',f.esp.split(' (')[0]+(x.min?' · '+x.min+' min':'')+(x.st[0]?' · bellezza '+x.st[0]+'/4':'')));
   if(day=='caldo'&&x.hot)b.append(el('span','Col caldo: '+x.hot));
   b.onclick=()=>{$('lo').value=lo;$('hi').value=hi;$('safe').checked=true;pick(f.id);$('card').scrollIntoView({behavior:'smooth'})};return b}));
  okIds=new Set(out.map(o=>o.f.id));drawMap()}
