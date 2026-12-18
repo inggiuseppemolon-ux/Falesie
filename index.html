@@ -2,7 +2,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Falesie"><meta name="theme-color" content="#cf4420">
 <title>Falesie veronesi</title>
-<meta name="claude:search" content="Mappa interattiva di sette falesie veronesi tra Lago di Garda, Monte Baldo e Chiusa di Ceraino. Si scelgono falesia e settore per vedere vie, gradi e lunghezze, con ricerca, filtro per grado e cenni storici. Guida di arrampicata sportiva.">
+<meta name="claude:search" content="Mappa interattiva di 42 falesie veronesi tra Lago di Garda, Val d'Adige, Valpolicella, Valpantena e Lessinia, divisa in cinque zone. Si scelgono falesia e settore per vedere vie, gradi e lunghezze; ci sono un filtro per trovare la falesia giusta, la ricerca delle vie e una cronologia della storia locale.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -55,7 +55,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 <label>Grado da <select id="flo"></select></label><label>a <select id="fhi"></select></label>
 <label>Giornata <select id="fday"><option value="">qualsiasi</option><option value="freddo">fredda, inverno</option><option value="mite">mite, mezza stagione</option><option value="caldo">calda, estate</option></select></label>
 <label>Quando scali <select id="fora"><option value="">tutto il giorno</option><option value="m">mattina</option><option value="p">pomeriggio</option></select></label>
-<label>Avvicinamento <select id="fwalk"><option value="99">qualsiasi</option><option value="10">fino a 10 min</option><option value="15">fino a 15 min</option></select></label>
+<label>Avvicinamento <select id="fwalk"><option value="99">qualsiasi</option><option value="10">fino a 10 min</option><option value="15">fino a 15 min</option><option value="30">fino a 30 min</option></select></label>
 </div>
 <div class="row chk">
 <label><input type="checkbox" id="frain"> ha piovuto da poco</label><label><input type="checkbox" id="fkid"> con bambini</label><label><input type="checkbox" id="fbeg"> con principianti</label><label><input type="checkbox" id="fquiet"> poca gente</label><label><input type="checkbox" id="fbolt"> buona chiodatura</label><label><input type="checkbox" id="fpol"> roccia poco unta</label><button type="button" id="freset">Azzera</button>
@@ -63,7 +63,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 <p class="mut" id="fcount" aria-live="polite"></p><div id="res"></div>
 <p class="mut">Il meteo non è in tempo reale: controlla le previsioni e scegli la giornata. Sole del mattino o del pomeriggio è dedotto dall'esposizione. Sono escluse dal conteggio le vie con avvisi (chiodatura vecchia, schiodate, vegetazione).</p></section>
 <div class="two">
-<section class="box"><svg id="map" viewBox="0 0 500 440" aria-label="Mappa schematica delle falesie"></svg><p class="mut">Mappa schematica: le posizioni sono indicative e non servono per orientarsi. Tocca un numero.</p><div class="row" id="list"></div></section>
+<section class="box"><div class="row" id="zones" style="margin-bottom:8px"></div><svg id="map" viewBox="0 0 500 440" aria-label="Mappa schematica delle falesie"></svg><p class="mut">Mappa schematica a zone: le posizioni sono indicative e non servono per orientarsi. Tocca un numero.</p><div class="row" id="list"></div></section>
 <section class="box" id="card"></section>
 </div>
 <section class="box">
@@ -78,7 +78,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 <div id="topo"></div>
 <div class="scroll"><table><thead><tr><th>N.</th><th>Via</th><th>Grado</th><th>m</th><th>Note</th></tr></thead><tbody id="tb"></tbody></table></div>
 </section>
-<section class="box"><h2>Storia dell'arrampicata in zona</h2><dl id="hist"></dl></section>
+<section class="box"><h2>Storia dell'arrampicata veronese</h2><dl id="hist"></dl></section>
 <p class="mut">Indice personale ricavato dalla guida <em>Verona Rock</em> (Versante Sud): dati delle vie e riassunti, con schizzi tratti dalla guida, solo per uso privato. Gradi, chiodatura e accessi possono essere cambiati. Verifica sul posto e sulla guida aggiornata prima di scalare.</p>
 </main>
 <dialog id="zoom"><form method="dialog"><button>Chiudi</button></form><div class="scroll"><img id="big" alt="Schizzo ingrandito" onclick="this.classList.toggle('full')"></div></dialog>
@@ -90,33 +90,42 @@ function start(D){const {RAW,F,X,IMG,BY}=D;document.getElementById('sub').textCo
 const R=[],S={};let sec;
 for(const l of RAW.trim().split('\n')){
  if(l[0]=='#'){const[f,name,start]=l.slice(1).split('|');sec={f,name,n:+start};(S[f]=S[f]||[]).push(name);continue}
- const[nm,m,g,t,w]=l.split(';');R.push({f:sec.f,s:sec.name,n:sec.n++,nm,m:m.replace(',',' + '),g:g.split(','),t:t||'',w})}
+ const ex=l[0]=='+',[nm,m,g,t,w]=(ex?l.slice(1):l).split(';');R.push({f:sec.f,s:sec.name,n:ex?'↳':sec.n++,ext:ex,nm,m:(m||'').replace(',',' + '),g:g.split(','),t:t||'',w})}
 const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const G=['3c','4a','4b','4c','4c+','5a','5a+','5b','5b+','5c','5c+','6a','6a+','6b','6b+','6c','6c+','7a','7a+','7b','7b+','7c','7c+','8a','8a+','8b','8c'];
 const val=g=>G.indexOf(g.split('/')[0]);
 let cur=F[0].id,cs=null;
-$('tot').textContent=R.length;
+$('tot').textContent=R.filter(r=>!r.ext).length;
 for(const[id,d] of [['lo',0],['hi',G.length-1]]){G.forEach((g,i)=>$(id).add(new Option(g,i)));$(id).value=d}
-const M=D.MAP,px=x=>(x-M.x[0])/M.x[1]*500,py=y=>(M.y[0]-y)/M.y[1]*440;
-const P=a=>a.map(([x,y],i)=>(i?'L':'M')+px(x).toFixed(0)+' '+py(y).toFixed(0)).join('');
-$('map').innerHTML=`<rect width="500" height="440" style="fill:var(--land)"/><path style="fill:var(--water)" d="${P(M.water)}Z"/><path style="fill:none;stroke:var(--water);stroke-width:8;stroke-linejoin:round" d="${P(M.river)}"/>`
-+M.labels.map(([x,y,t])=>`<text class="geo" x="${px(x)}" y="${py(y)}">${t}</text>`).join('')+'<text class="geo" x="470" y="20">N ↑</text>'
-+F.map(f=>{const x=px(f.x),y=py(f.y),l=f.lab=='l';return`<g class="pin" data-f="${f.id}" tabindex="0" role="button" aria-label="${f.name.replace(/"/g,'')}"><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y+4.5}">${f.n}</text></g>`+(f.lab?`<text class="lbl" x="${x+(l?-18:18)}" y="${y+4}" text-anchor="${l?'end':'start'}">${f.name}</text>`:'')}).join('');
-function pick(id){cur=id;cs=null;$('q').value='';card();secs();draw()}
-document.querySelectorAll('.pin').forEach(p=>{p.onclick=()=>pick(p.dataset.f);p.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(p.dataset.f)}}});
-F.forEach(f=>{const b=el('button',f.n+' '+f.name);b.dataset.f=f.id;b.onclick=()=>pick(f.id);$('list').append(b)});
+const ZN=[['Lago e Ceraino',1,7],['Adige sud',8,20],['Adige nord',21,30],['Valpolicella e Valpantena',31,35],['Ceredo e Lessinia',36,42]];
+const zoneOf=f=>ZN.findIndex(([,a,b])=>+f.n>=a&&+f.n<=b);
+const LAKE=[[10.60,45.70],[10.692,45.70],[10.692,45.648],[10.690,45.615],[10.676,45.590],[10.672,45.575],[10.690,45.578],[10.712,45.574],[10.722,45.565],[10.725,45.540],[10.732,45.503],[10.60,45.503]];
+const RIVER=[[10.885,45.72],[10.878,45.695],[10.870,45.675],[10.866,45.660],[10.862,45.648],[10.848,45.610],[10.832,45.590],[10.818,45.578],[10.834,45.566],[10.838,45.556],[10.824,45.544],[10.815,45.525],[10.825,45.503]];
+let zone=zoneOf(F.find(f=>f.id==cur)),okIds=null;
+function proj(z){const fs=F.filter(f=>zoneOf(f)==z),xs=fs.map(f=>f.x),ys=fs.map(f=>f.y);
+ const x0=Math.min(...xs)-.014,x1=Math.max(...xs)+.014,y0=Math.min(...ys)-.011,y1=Math.max(...ys)+.011,k=Math.cos(45.6*Math.PI/180),
+ sc=Math.min(500/((x1-x0)*k),440/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+ return{px:x=>250+(x-cx)*k*sc,py:y=>220-(y-cy)*sc}}
+function drawMap(){const{px,py}=proj(zone),P=a=>a.map(([x,y],i)=>(i?'L':'M')+px(x).toFixed(0)+' '+py(y).toFixed(0)).join('');
+ const fs=F.filter(f=>zoneOf(f)==zone);
+ $('map').innerHTML=`<rect width="500" height="440" style="fill:var(--land)"/><path style="fill:var(--water)" d="${P(LAKE)}Z"/><path style="fill:none;stroke:var(--water);stroke-width:8;stroke-linejoin:round" d="${P(RIVER)}"/><text class="geo" x="14" y="24">${ZN[zone][0]}</text><text class="geo" x="470" y="20">N ↑</text>`+
+ fs.map(f=>{const x=px(f.x),y=py(f.y),on=f.id==cur,l=x>320;return`<g class="pin${on?' on':''}${okIds&&!okIds.has(f.id)?' off':''}" data-f="${f.id}" tabindex="0" role="button" aria-label="${f.name.replace(/"/g,'')}"><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y+4.5}">${f.n}</text></g>`+(on?`<text class="lbl" x="${x+(l?-18:18)}" y="${y+4}" text-anchor="${l?'end':'start'}">${f.name}</text>`:'')}).join('');
+ $('zones').replaceChildren(...ZN.map(([n],i)=>{const b=el('button',n);b.type='button';b.setAttribute('aria-pressed',i==zone);b.onclick=()=>{zone=i;drawMap()};return b}));
+ $('list').replaceChildren(...fs.map(f=>{const b=el('button',f.n+' '+f.name);b.type='button';b.setAttribute('aria-pressed',f.id==cur);b.onclick=()=>pick(f.id);return b}))}
+function pick(id){cur=id;zone=zoneOf(F.find(f=>f.id==id));cs=null;$('q').value='';card();secs();draw()}
+$('map').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)pick(g.dataset.f)});
+$('map').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g.dataset.f)}});
 function card(){const f=F.find(f=>f.id==cur),c=$('card');c.replaceChildren();
  c.append(el('div',f.area,'mut'),el('h2',f.name));
- const dl=el('dl');[['Quota',f.alt],['Esposizione',f.esp],['Avvicinamento',f.avv],['Quando',f.per],['Famiglie',f.fam],['Roccia','Calcare']].forEach(([a,b])=>dl.append(el('dt',a),el('dd',b)));
+ const dl=el('dl');[['Quota',f.alt||'–'],['Esposizione',f.esp],['Avvicinamento',f.avv],['Quando',f.per],['Famiglie',f.fam],['Roccia','Calcare']].forEach(([a,b])=>dl.append(el('dt',a),el('dd',b)));
  c.append(dl,el('h3','Storia e carattere'),el('p',f.st),el('h3','Accesso'),el('p',f.acc));
- const rs=R.filter(r=>r.f==cur),k=['3','4','5','6','7','8'],n=k.map(d=>rs.filter(r=>r.g[0][0]==d).length),mx=Math.max(...n);
+ const rs=R.filter(r=>!r.ext&&r.f==cur),k=['3','4','5','6','7','8'],n=k.map(d=>rs.filter(r=>r.g[0][0]==d).length),mx=Math.max(...n);
  const bars=el('div',null,'bars');k.forEach((d,i)=>{const w=el('div',n[i]||'');const b=el('i');b.style.height=(n[i]/mx*55)+'px';w.append(b,el('span',d+'° gr.'));bars.append(w)});
  c.append(el('h3','Vie per grado'),bars);
- document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('on',p.dataset.f==cur));
- [...$('list').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==cur))}
+ drawMap()}
 function secs(){const s=$('secs');s.replaceChildren();[null,...S[cur]].forEach(n=>{
- const c=R.filter(r=>r.f==cur&&(!n||r.s==n)).length;const b=el('button',(n||'Tutti i settori')+' ('+c+')');b.setAttribute('aria-pressed',cs==n);b.onclick=()=>{cs=n;secs();draw()};s.append(b)})}
-const WARN={'!':'Chiodatura vecchia e pericolosa',x:'Via schiodata',v:'Non agibile per vegetazione'};
+ const c=R.filter(r=>!r.ext&&r.f==cur&&(!n||r.s==n)).length;const b=el('button',(n||'Tutti i settori')+' ('+c+')');b.setAttribute('aria-pressed',cs==n);b.onclick=()=>{cs=n;secs();draw()};s.append(b)})}
+const WARN={'!':'Chiodatura vecchia e pericolosa',x:'Via schiodata',v:'Non agibile per vegetazione',n:'Via alpinistica non protetta'};
 function topo(q){const t=$('topo');t.replaceChildren();if(q)return;
  const ids=[...new Set(S[cur].filter(n=>!cs||n==cs).flatMap(n=>BY[cur+'|'+n]||[]))];
  for(const i of ids){const names=Object.keys(BY).filter(k=>BY[k].includes(i)).map(k=>k.split('|')[1]).join(', ');
@@ -139,7 +148,7 @@ const IDS=['flo','fhi','fday','fora','fwalk','frain','fkid','fbeg','fquiet','fbo
 function find(){const v=i=>$(i).value,c=i=>$(i).checked;let lo=+v('flo'),hi=+v('fhi');if(lo>hi)[lo,hi]=[hi,lo];
  const day=v('fday'),ora=v('fora'),out=[];
  for(const f of F){const x=X[f.id];
-  const n=R.filter(r=>r.f==f.id&&!r.w&&r.g.some(g=>val(g)>=lo&&val(g)<=hi)).length;
+  const n=R.filter(r=>!r.ext&&r.f==f.id&&!r.w&&r.g.some(g=>val(g)>=lo&&val(g)<=hi)).length;
   // col caldo si cerca l'ombra, col freddo il sole
   const sunny=!ora||x.sun.includes(ora),sunOk=!ora||!day||day=='mite'||(day=='freddo'?sunny:!x.sun.includes(ora));
   if(!n||(day&&!x.sea.includes(day))||!sunOk||x.min>+v('fwalk')||(c('frain')&&!x.dry)||(c('fkid')&&f.fam!='Sì')||(c('fbeg')&&!x.beg)||(c('fquiet')&&x.st[2]<3)||(c('fbolt')&&x.st[1]<3)||(c('fpol')&&x.st[3]>2))continue;
@@ -151,7 +160,7 @@ function find(){const v=i=>$(i).value,c=i=>$(i).checked;let lo=+v('flo'),hi=+v('
   b.append(el('b',f.n+' '+f.name),el('span',n+(n==1?' via':' vie')+' tra '+G[lo]+' e '+G[hi]),el('span',f.esp.split(' (')[0]+' · '+x.min+' min · bellezza '+x.st[0]+'/4'));
   if(day=='caldo'&&x.hot)b.append(el('span','Col caldo: '+x.hot));
   b.onclick=()=>{$('lo').value=lo;$('hi').value=hi;$('safe').checked=true;pick(f.id);$('card').scrollIntoView({behavior:'smooth'})};return b}));
- const ok=new Set(out.map(o=>o.f.id));document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('off',!ok.has(p.dataset.f)))}
+ okIds=new Set(out.map(o=>o.f.id));drawMap()}
 IDS.forEach(i=>$(i).oninput=find);
 $('freset').onclick=()=>{IDS.forEach(i=>{const e=$(i);if(e.type=='checkbox')e.checked=false});$('flo').value=0;$('fhi').value=G.length-1;$('fday').value='';$('fora').value='';$('fwalk').value='99';find()};
 find();
@@ -162,7 +171,7 @@ const $=id=>document.getElementById(id);
 const idb=(mode,fn)=>new Promise((ok,ko)=>{const o=indexedDB.open('falesie',1);o.onupgradeneeded=()=>o.result.createObjectStore('d');o.onerror=()=>ko(o.error);
  o.onsuccess=()=>{const t=o.result.transaction('d',mode),r=fn(t.objectStore('d'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>ko(t.error)}});
 $('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;
- try{const D=JSON.parse(await file.text());if(!D.RAW||!D.F||!D.MAP)throw 0;await idb('readwrite',s=>s.put(D,'dati'));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();location.reload()}
+ try{const D=JSON.parse(await file.text());if(!D.RAW||!D.F)throw 0;await idb('readwrite',s=>s.put(D,'dati'));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();location.reload()}
  catch(x){$('msg').textContent='Non riesco a importare il file. Scegli falesie-dati.json.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 idb('readonly',s=>s.get('dati')).then(D=>{if(!D){$('empty').hidden=false;return}$('app').hidden=false;start(D)}).catch(()=>{$('empty').hidden=false;$('msg').textContent='Questo browser non permette di salvare i dati. Prova fuori dalla navigazione privata.'});
