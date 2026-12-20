@@ -2,7 +2,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Falesie"><meta name="theme-color" content="#cf4420">
 <title>Falesie veronesi</title>
-<meta name="claude:search" content="Mappa interattiva di 137 falesie tra Verona (Lago di Garda, Val d'Adige, Valpolicella, Lessinia) e Brescia (Maddalena, Iseo, Valle Camonica, Valle Trompia, Valle Sabbia, Garda bresciano), divise per area e zona. Si scelgono falesia e settore per vedere vie, gradi e lunghezze; ci sono un filtro per trovare la falesia giusta, la ricerca delle vie e una cronologia della storia locale.">
+<meta name="claude:search" content="Mappa interattiva di 855 falesie tra Verona (Lago di Garda, Val d'Adige, Valpolicella, Lessinia), Brescia (Maddalena, Iseo, valli bresciane), Val di Mello e Finale Ligure, divise per area e zona. Si scelgono falesia e settore per vedere vie, gradi e lunghezze; ci sono un filtro per trovare la falesia giusta, la ricerca delle vie e una cronologia della storia locale.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -41,26 +41,38 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.fg label{display:grid;gap:2px;font-size:13px;color:var(--mut)}.fg select{color:var(--fg);font-size:15px;min-width:0}
 .chk{gap:8px 16px;align-items:center}#res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}#res button{text-align:left;padding:10px}#res b{font:700 1.25rem var(--head);display:block}#res span{display:block;font-size:13px;color:var(--mut)}
 .pin.off{opacity:.25}
-svg#map{display:block;width:100%;height:auto;touch-action:manipulation}
+svg#map{display:block;width:100%;height:auto;touch-action:none;cursor:grab}svg#map.pan{cursor:grabbing}
 .pin .sc,.mb .sc,.zl .sc{transform:scale(calc(var(--s,1)*var(--k,1)))}
 svg .sea{fill:var(--sea)}svg .it{fill:var(--land);stroke:var(--line);stroke-width:1px;vector-effect:non-scaling-stroke}
 svg .lake{fill:var(--water)}svg .riv{fill:none;stroke:var(--water);stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.lv2 .riv{stroke-width:8px}
+.lv2 .riv{stroke-width:8px}.cty{pointer-events:none}.cty text{fill:var(--fg);font:600 12px var(--head,sans-serif);paint-order:stroke;stroke:var(--land,#fff);stroke-width:3px;stroke-linejoin:round}.cty circle{fill:var(--fg)}.cty.l circle{display:none}.cty.l text{font-style:italic;font-weight:500;fill:#5b7f95}.lv0 .cty{display:none}.cty .sc{transform:scale(calc(var(--s,1)*var(--k,1)))}
 .lv0 .pin,.lv0 .zl,.lv1 .mb,.lv2 .mb,.lv2 .zl{display:none}
-.lv1 .pin{--k:.42}.lv1 .pin circle{fill:var(--zc)}.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}.lv1 .pin text{display:none}.lv2 .pin{--k:1}
+.lv1 .pin{--k:.42}.lv1 .pin circle,.lv1 .pin rect{fill:var(--zc)}.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}.lv1 .pin text{display:none}.lv2 .pin{--k:1}
 
 .mb,.zl{cursor:pointer}.mb circle{fill:var(--route);stroke:var(--panel);stroke-width:2px}
-.mb text:not(.zlt){fill:var(--onroute);font:700 15px var(--head);text-anchor:middle}
-.zlt{fill:var(--fg);font:600 13px var(--head);text-anchor:middle;stroke:var(--land);stroke-width:4px;paint-order:stroke}
+.mb text:not(.zlt){fill:var(--onroute);font:700 11px var(--head);text-anchor:middle}
+.zlt{fill:var(--fg);font:600 10.5px var(--head);text-anchor:middle;stroke:var(--land);stroke-width:3px;paint-order:stroke}
 .pin .lbl{display:none}.lv2 .pin.on .lbl{display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#topo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-bottom:12px}
+.box{border-radius:14px;box-shadow:0 1px 2px rgba(20,35,40,.06),0 6px 18px rgba(20,35,40,.05);border-color:transparent}
+button,input,select{border-radius:10px}
+button{transition:background .15s,border-color .15s,transform .1s}button:active{transform:scale(.97)}
+#res button{border-radius:12px;box-shadow:0 1px 2px rgba(20,35,40,.06)}#res button:hover{border-color:var(--route)}
+.pin circle,.pin rect,.mb circle{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+svg .it{stroke:var(--water);stroke-width:1.5px}svg .sea{opacity:.9}
+.cty text{font-size:13px}.cty circle{stroke:var(--land);stroke-width:2px}
+h1{letter-spacing:.01em}h2,h3{letter-spacing:.015em}
+table{border-collapse:separate;border-spacing:0}tbody tr:hover td{background:rgba(127,127,127,.07)}
+td.g{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+#res{grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:6px;max-height:300px;overflow-y:auto;overscroll-behavior:contain}#res button{padding:7px 10px;border-radius:10px}#res b{font:600 .95rem var(--head);line-height:1.2}
+.g.pj{font:italic 600 .85rem var(--head);color:var(--mut,#6b7a80)}#topo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-bottom:12px}
 figure{margin:0;min-width:0}figure button{padding:0;width:100%;background:#fff}figure img{display:block;margin:auto;max-height:340px;max-width:100%;width:auto;height:auto}
 dialog{padding:8px;max-width:96vw;max-height:94vh;background:var(--panel);color:var(--fg);border:1px solid var(--line)}
 dialog .scroll{overflow:auto;max-height:80vh}#big{display:block;margin:auto;max-width:100%;max-height:80vh;cursor:zoom-in}#big.full{max-width:none;max-height:none;width:max(100%,1100px);cursor:zoom-out}
 body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}.imp{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:8px 14px;background:var(--panel);cursor:pointer}
 </style></head><body>
-<div id="empty" hidden style="max-width:520px;margin:0 auto;padding-block:40px"><h1>Falesie</h1><p>L'app è installata. Ora scegli il file <b>falesie-dati.json</b> che hai salvato sul telefono: resta solo su questo dispositivo.</p></div>
+<div id="empty" hidden style="max-width:520px;margin:0 auto;padding-block:40px"><h1>Falesie</h1><p>L'app è installata. Ora scegli, con il pulsante qui sotto, <b>tutti i file JSON delle guide</b> che hai salvato sul telefono (si possono selezionare insieme). Restano solo su questo dispositivo.</p></div>
 <div id="app" hidden><main>
 <header><h1>Falesie veronesi</h1><p class="mut"><span id="sub"></span>, <span id="tot"></span> vie.</p></header>
 <section class="box" id="find"><h2>Dove vado?</h2>
@@ -96,7 +108,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 </main>
 <dialog id="zoom"><form method="dialog"><button>Chiudi</button></form><div class="scroll"><img id="big" alt="Schizzo ingrandito" onclick="this.classList.toggle('full')"></div></dialog>
 </div>
-<p style="max-width:1080px;margin:0 auto;padding-bottom:30px"><label class="imp">Importa o aggiorna i dati<input type="file" id="file" accept=".json,application/json" hidden></label> <span id="msg" role="status"></span></p>
+<p style="max-width:1080px;margin:0 auto;padding-bottom:30px"><label class="imp">Importa o aggiorna i dati<input type="file" id="file" accept=".json,application/json" multiple hidden></label> <span id="msg" role="status"></span><br><small id="gl"></small> <small>· versione app 6</small></p>
 <script>
 function start(D){const {RAW,F,X,IMG,BY,GEO}=D;document.getElementById('sub').textContent=D.SUB;
 
@@ -114,7 +126,7 @@ for(const[id,d] of [['lo',0],['hi',G.length-1]]){G.forEach((g,i)=>$(id).add(new 
 const ZN=GEO.ZN,MC=GEO.MC,ZC=ZN.map(z=>z[2]);
 /*ENDZ*/
 const zoneOf=f=>f.z;
-const MAINL=[[6.6,45.1],[6.8,45.8],[7.9,45.9],[8.5,46.4],[9.3,46.5],[10.1,46.6],[10.5,46.85],[11.2,46.95],[12.2,47.0],[13.0,46.6],[13.7,46.5],[13.6,45.8],[13.8,45.6],[13.5,45.7],[12.4,45.2],[12.3,44.8],[12.4,44.2],[13.6,43.6],[14.0,42.7],[14.7,42.1],[15.5,41.95],[16.1,41.9],[16.0,41.4],[17.2,41.0],[18.5,40.2],[18.4,39.8],[17.9,40.3],[17.2,40.4],[16.6,40.2],[16.5,39.6],[17.1,39.0],[16.5,38.4],[16.0,37.95],[15.7,38.0],[15.8,38.7],[16.2,38.9],[15.9,39.9],[15.7,40.1],[14.9,40.2],[14.3,40.8],[13.7,41.2],[12.7,41.5],[12.2,41.8],[11.2,42.4],[10.5,42.9],[10.3,43.5],[9.9,44.1],[9.0,44.4],[8.0,43.9],[7.5,43.8],[6.9,44.2]];
+const MAINL=[[6.6,45.1],[6.8,45.8],[7.9,45.9],[7.85,46.25],[8.4,46.6],[9.3,46.5],[10.1,46.6],[10.5,46.85],[11.2,46.95],[12.2,47.0],[13.0,46.6],[13.7,46.5],[13.6,45.8],[13.8,45.6],[13.5,45.7],[12.4,45.2],[12.3,44.8],[12.4,44.2],[13.6,43.6],[14.0,42.7],[14.7,42.1],[15.5,41.95],[16.1,41.9],[16.0,41.4],[17.2,41.0],[18.5,40.2],[18.4,39.8],[17.9,40.3],[17.2,40.4],[16.6,40.2],[16.5,39.6],[17.1,39.0],[16.5,38.4],[16.0,37.95],[15.7,38.0],[15.8,38.7],[16.2,38.9],[15.9,39.9],[15.7,40.1],[14.9,40.2],[14.3,40.8],[13.7,41.2],[12.7,41.5],[12.2,41.8],[11.2,42.4],[10.5,42.9],[10.3,43.5],[9.9,44.1],[9.3,44.32],[8.93,44.39],[8.5,44.27],[8.4,44.13],[8.15,43.98],[7.9,43.86],[7.5,43.8],[6.9,44.2]];
 const SICIL=[[12.4,37.9],[13.4,38.2],[15.6,38.3],[15.2,37.3],[15.1,36.7],[14.4,36.8],[12.7,37.6]];
 const SARD=[[8.2,41.1],[9.2,41.2],[9.7,40.5],[9.6,39.2],[8.5,39.0],[8.4,40.0]];
 const GARDA=[[10.87,45.88],[10.80,45.76],[10.72,45.62],[10.70,45.57],[10.73,45.52],[10.72,45.45],[10.62,45.48],[10.52,45.47],[10.50,45.60],[10.62,45.70],[10.76,45.82],[10.84,45.90]];
@@ -125,7 +137,7 @@ const cen=fs=>[fs.reduce((t,f)=>t+gx(f.x),0)/fs.length,fs.reduce((t,f)=>t+gy(f.y
 function boxOf(pts,pad){const R=500/440,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let w=Math.max((Math.max(...xs)-Math.min(...xs))*(1+pad),900),h=Math.max((Math.max(...ys)-Math.min(...ys))*(1+pad),900/R);
  if(w/h<R)w=h*R;else h=w/R;const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;return[cx-w/2,cy-h/2,w,h]}
 let lvl=0,mac=0,zone=zoneOf(F.find(f=>f.id==cur)),okIds=null,vb=null,raf=0;
-function viewFor(){if(lvl==0)return boxOf(MAINL.concat(SICIL,SARD).map(gp),.06);
+function viewFor(){if(lvl==0)return boxOf([[5.6,43.0],[14.6,47.9]].map(gp),.06);
  const fs=lvl==1?F.filter(f=>ZN[zoneOf(f)][1]==mac):F.filter(f=>zoneOf(f)==zone);return boxOf(fs.map(f=>[gx(f.x),gy(f.y)]),lvl==1?.3:.5)}
 function setVB(b){vb=b;const m=$('map');m.setAttribute('viewBox',b.join(' '));m.style.setProperty('--s',b[2]/(m.clientWidth||400))}
 function animateTo(t){cancelAnimationFrame(raf);if(!vb||matchMedia('(prefers-reduced-motion:reduce)').matches){setVB(t);return}
@@ -133,24 +145,55 @@ function animateTo(t){cancelAnimationFrame(raf);if(!vb||matchMedia('(prefers-red
  const step=n=>{let k=Math.min(1,(n-t0)/600);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const w=a[2]*Math.pow(t[2]/a[2],k),h=a[3]*Math.pow(t[3]/a[3],k),cx=ca[0]+(ct[0]-ca[0])*k,cy=ca[1]+(ct[1]-ca[1])*k;
   setVB([cx-w/2,cy-h/2,w,h]);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function go(l,m,z){lvl=l;if(m!=null)mac=m;if(z!=null)zone=z;drawMap();animateTo(viewFor())}
+function sepc(P){const q=P.map(p=>p.slice());for(let k=0;k<80;k++)for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const dx=q[j][0]-q[i][0],dy=q[j][1]-q[i][1],d=Math.hypot(dx,dy)||1;if(d<9800){const m=(9800-d)/2/d;q[i][0]-=dx*m;q[i][1]-=dy*m;q[j][0]+=dx*m;q[j][1]+=dy*m}}return q}
 function buildMap(){const mc=cen(F),zc=ZN.map((_,i)=>F.filter(f=>zoneOf(f)==i));
- let h=`<rect class="sea" x="-300000" y="-300000" width="900000" height="900000"/>`+[MAINL,SICIL,SARD].map(a=>`<path class="it" d="${dpath(a)}Z"/>`).join('')+`<path class="lake" d="${dpath(GARDA)}Z"/><path class="riv" d="${dpath(ADIGE)}"/>`+GEO.SHAPES.map(s=>`<path class="${s.c}" d="${dpath(s.p)}${s.c=='riv'?'':'Z'}"/>`).join('');
- h+=MC.map((n,i)=>{const fs=F.filter(f=>ZN[zoneOf(f)][1]==i),c=cen(fs);return`<g class="mb" data-m="${i}" tabindex="0" role="button" aria-label="${n}" transform="translate(${c[0]} ${c[1]})"><g class="sc"><circle r="19"/><text y="5">${fs.length}</text><text class="zlt" y="40">${n}</text></g></g>`}).join('');
+ let h=`<rect class="sea" x="-300000" y="-300000" width="900000" height="900000"/>`+[MAINL,SICIL,SARD].map(a=>`<path class="it" d="${dpath(a)}Z"/>`).join('')+`<path class="lake" d="${dpath(GARDA)}Z"/><path class="riv" d="${dpath(ADIGE)}"/>`+GEO.SHAPES.map(s=>`<path class="${s.c}" d="${dpath(s.p)}${s.c=='riv'?'':'Z'}"/>`).join('')+(GEO.LABELS||[]).map(l=>`<g class="cty ${l.t}" transform="translate(${gx(l.x)} ${gy(l.y)})"><g class="sc"><circle r="4"/><text x="8" y="4">${l.n}</text></g></g>`).join('');
+ const MCP=sepc(MC.map((n,i)=>cen(F.filter(f=>ZN[zoneOf(f)][1]==i))));
+ h+=MC.map((n,i)=>{const fs=F.filter(f=>ZN[zoneOf(f)][1]==i),c=MCP[i];return`<g class="mb" data-m="${i}" tabindex="0" role="button" aria-label="${n}" transform="translate(${c[0]} ${c[1]})"><g class="sc"><circle r="13"/><text y="4">${fs.length}</text><text class="zlt" y="28">${n}</text></g></g>`}).join('');
  h+=F.map(f=>{const z=zoneOf(f),c=cen(zc[z]),x=gx(f.x),y=gy(f.y),l=x>c[0];return`<g class="pin z${z}" style="--zc:${ZC[z]}" data-f="${f.id}" tabindex="0" role="button" aria-label="${f.name.replace(/"/g,'')}" transform="translate(${x} ${y})"><g class="sc"><circle r="13"/><text y="4.5">${f.n}</text><text class="lbl" x="${l?-18:18}" y="4" text-anchor="${l?'end':'start'}">${f.name}</text></g></g>`}).join('');
  $('map').innerHTML=h}
+let RH=0;addEventListener('resize',()=>{RH=0});
+function r2h(){if(RH)return RH;const z=$('zones'),w=z.clientWidth||300,tt=document.createElement('div');tt.className='row';tt.style.cssText='position:absolute;visibility:hidden;width:'+w+'px';z.append(tt);let mx=0;const ch=(x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=x;const q=document.createElement('i');q.className='sw';b.prepend(q);return b};MC.forEach((_,m)=>{tt.replaceChildren(...ZN.map((z,i)=>z[1]==m?ch(z[0],i):null).filter(Boolean));mx=Math.max(mx,tt.offsetHeight)});tt.remove();return RH=mx}
 function drawMap(){const m=$('map');m.setAttribute('class','lv'+lvl);
  m.querySelectorAll('.pin').forEach(p=>{const f=p.dataset.f,ff=F.find(x=>x.id==f);p.style.display=lvl==2&&zoneOf(ff)!=zone?'none':'';p.classList.toggle('on',lvl>0&&f==cur);p.classList.toggle('off',!!okIds&&!okIds.has(f))});
  const chip=(t,on,fn,sw)=>{const b=el('button',t);b.type='button';if(sw!=null){const i=el('i',null,'sw');i.style.background=ZC[sw];b.prepend(i)}b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
  const r1=el('div',null,'row'),r2=el('div',null,'row');
  r1.append(chip('Italia',lvl==0,()=>go(0)),...MC.map((n,i)=>chip(n,lvl>=1&&mac==i&&lvl==1,()=>go(1,i))));
  if(lvl>=1)r2.append(...ZN.map((z,i)=>z[1]==mac?chip(z[0],lvl==2&&zone==i,()=>go(2,mac,i),i):null).filter(Boolean));
- $('zones').replaceChildren(...(lvl>=1?[r1,r2]:[r1]));
+ r2.style.minHeight=r2h()+'px';$('zones').replaceChildren(r1,r2);
  const fs=F.filter(f=>zoneOf(f)==zone);
  $('list').replaceChildren(...(lvl==2?fs.map(f=>{const b=el('button',f.n+' '+f.name);b.type='button';b.setAttribute('aria-pressed',f.id==cur);b.onclick=()=>pick(f.id);return b}):[el('p','Scegli un\'area e poi una zona per ingrandire la mappa e vedere l\'elenco delle falesie.','mut')]))}
 function pick(id){cur=id;zone=zoneOf(F.find(f=>f.id==id));mac=ZN[zone][1];cs=null;$('q').value='';lvl=2;card();secs();draw();animateTo(viewFor())}
 $('map').addEventListener('click',e=>{const g=e.target.closest('.pin,.mb,.zl');if(!g)return;if(g.classList.contains('pin'))pick(g.dataset.f);else if(g.classList.contains('mb'))go(1,+g.dataset.m);else go(2,ZN[+g.dataset.z][3],+g.dataset.z)});
 $('map').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){const g=e.target.closest('.pin,.mb,.zl');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
-buildMap();lvl=0;setVB(viewFor());addEventListener('resize',()=>vb&&setVB(vb));
+buildMap();(()=>{const m=$('map'),P=new Map();let d=null,pz=null,moved=false;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let CA=null,CZ=null;
+const near=(L,x,y)=>{let b=null,bd=1e18;L.forEach(o=>{const dd=(o.c[0]-x)**2+(o.c[1]-y)**2;if(dd<bd){bd=dd;b=o}});return b};
+const wOf=fs=>boxOf(fs.map(f=>[gx(f.x),gy(f.y)]),0.5)[2];
+function semantic(){if(!CA){CA=MC.map((n,i)=>{const fs=F.filter(f=>ZN[zoneOf(f)][1]==i);return fs.length?{i,c:cen(fs),w:boxOf(fs.map(f=>[gx(f.x),gy(f.y)]),.3)[2]}:null}).filter(Boolean);
+  CZ=ZN.map((z,i)=>{const fs=F.filter(f=>zoneOf(f)==i);return fs.length?{i,m:z[1],c:cen(fs),w:wOf(fs)}:null}).filter(Boolean)}
+ const x=vb[0]+vb[2]/2,y=vb[1]+vb[3]/2,w=vb[2],W0=viewFor0();
+ const a=near(CA,x,y),z=near(CZ.filter(o=>o.m==a.i).length?CZ.filter(o=>o.m==a.i):CZ,x,y);
+ let l,m=mac,zz=zone;
+ if(w>=Math.sqrt(W0*a.w))l=0;else if(w>=Math.sqrt(a.w*z.w)){l=1;m=a.i}else{l=2;m=a.i;zz=z.i}
+ if(l!=lvl||(l>0&&m!=mac)||(l==2&&zz!=zone)){lvl=l;mac=m;zone=zz;drawMap()}
+ if(lvl==2&&w<z.w*.7){let bf=null,bd=1e18;F.forEach(f=>{if(zoneOf(f)!=zone)return;const dd=Math.hypot(gx(f.x)-x,gy(f.y)-y);if(dd<bd){bd=dd;bf=f}});
+  if(bf&&bd<w*.25&&bf.id!=cur){cur=bf.id;cs=null;$('q').value='';card();secs();draw();drawMap()}}}
+const viewFor0=()=>boxOf([[5.6,43.0],[14.6,47.9]].map(gp),.06)[2];
+m.addEventListener('pointerdown',e=>{if(e.button>0||!vb)return;cancelAnimationFrame(raf);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(P.size==1){d={x:e.clientX,y:e.clientY,vb:vb.slice(),id:e.pointerId};moved=false}
+ else if(P.size==2){const[a,b]=[...P.values()],r=m.getBoundingClientRect();d=null;moved=true;
+  pz={dist:Math.hypot(a.x-b.x,a.y-b.y)||1,vb:vb.slice(),fx:vb[0]+((a.x+b.x)/2-r.left)/r.width*vb[2],fy:vb[1]+((a.y+b.y)/2-r.top)/r.height*vb[3],r}}});
+addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pz&&P.size>=2){const[a,b]=[...P.values()],r=pz.r,dist=Math.hypot(a.x-b.x,a.y-b.y)||1,w=cl(pz.vb[2]*pz.dist/dist,1000,320000),h=w*pz.vb[3]/pz.vb[2],cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+  setVB([pz.fx-(cx-r.left)/r.width*w,pz.fy-(cy-r.top)/r.height*h,w,h]);semantic();return}
+ if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;m.classList.add('pan');const k=d.vb[2]/(m.clientWidth||400);setVB([d.vb[0]-dx*k,d.vb[1]-dy*k,d.vb[2],d.vb[3]]);semantic()});
+const end=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pz=null;if(d&&e.pointerId===d.id)d=null;if(!P.size){m.classList.remove('pan');setTimeout(()=>moved=false,50)}};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+m.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault()}},true);
+m.addEventListener('keydown',e=>{const st=vb[2]*.15,a={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(a&&e.target===m){e.preventDefault();setVB([vb[0]+a[0],vb[1]+a[1],vb[2],vb[3]])}});
+})();lvl=0;setVB(viewFor());addEventListener('resize',()=>vb&&setVB(vb));
 function card(){const f=F.find(f=>f.id==cur),c=$('card');c.replaceChildren();
  c.append(el('div',f.area,'mut'),el('h2',f.name));
  const dl=el('dl');[['Quota',f.alt||'–'],['Esposizione',f.esp],['Avvicinamento',f.avv],['Quando',f.per],['Famiglie',f.fam],['Roccia','Calcare']].forEach(([a,b])=>dl.append(el('dt',a),el('dd',b)));
@@ -175,7 +218,7 @@ function draw(){const q=$('q').value.trim().toLowerCase(),lo=+$('lo').value,hi=+
  const tb=$('tb');tb.replaceChildren();let last='';
  for(const r of rs){const k=r.f+r.s;if(k!=last){last=k;const tr=el('tr'),th=el('th',(q?F.find(f=>f.id==r.f).name+' · ':'')+r.s);th.colSpan=5;tr.append(th);tb.append(tr)}
   const tr=el('tr'),note=el('td',r.t);if(r.w)note.append(el('div','⚠ '+WARN[r.w],'warn'));
-  tr.append(el('td',r.n),el('td',r.nm),el('td',r.g.join(' + '),'g'),el('td',r.m||'–'),note);tb.append(tr)}}
+  tr.append(el('td',r.n),el('td',r.nm),el('td',r.g[0]=='?'?'progetto':r.g.join(' + '),r.g[0]=='?'?'g pj':'g'),el('td',r.m||'–'),note);tb.append(tr)}}
 ['q','lo','hi','safe'].forEach(i=>$(i).oninput=draw);
 D.HIST.forEach(([a,b])=>$('hist').append(el('dt',a),el('dd',b)));
 card();secs();draw();
@@ -193,8 +236,7 @@ function find(){const v=i=>$(i).value,c=i=>$(i).checked;let lo=+v('flo'),hi=+v('
  out.sort((a,b)=>b.n-a.n||b.x.st[0]-a.x.st[0]);
  $('fcount').textContent=out.length?out.length+(out.length==1?' falesia adatta':' falesie adatte')+', ordinate per numero di vie nel tuo grado':'Nessuna falesia con tutti questi filtri. Togline uno.';
  $('res').replaceChildren(...out.map(({f,x,n})=>{const b=el('button');b.type='button';
-  b.append(el('b',f.n+' '+f.name),el('span',n+(n==1?' via':' vie')+' tra '+G[lo]+' e '+G[hi]),el('span',f.esp.split(' (')[0]+(x.min?' · '+x.min+' min':'')+(x.st[0]?' · bellezza '+x.st[0]+'/4':'')));
-  if(day=='caldo'&&x.hot)b.append(el('span','Col caldo: '+x.hot));
+  b.append(el('b',f.n+' '+f.name));b.title=n+(n==1?' via':' vie')+' tra '+G[lo]+' e '+G[hi];
   b.onclick=()=>{$('lo').value=lo;$('hi').value=hi;$('safe').checked=true;pick(f.id);$('card').scrollIntoView({behavior:'smooth'})};return b}));
  okIds=new Set(out.map(o=>o.f.id));drawMap()}
 IDS.forEach(i=>$(i).oninput=find);
@@ -206,9 +248,19 @@ find();
 const $=id=>document.getElementById(id);
 const idb=(mode,fn)=>new Promise((ok,ko)=>{const o=indexedDB.open('falesie',1);o.onupgradeneeded=()=>o.result.createObjectStore('d');o.onerror=()=>ko(o.error);
  o.onsuccess=()=>{const t=o.result.transaction('d',mode),r=fn(t.objectStore('d'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>ko(t.error)}});
-$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;
- try{const D=JSON.parse(await file.text());if(!D.RAW||!D.F)throw 0;await idb('readwrite',s=>s.put(D,'dati'));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();location.reload()}
- catch(x){$('msg').textContent='Non riesco a importare il file. Scegli falesie-dati.json.'}};
+function merge(Ds){Ds.sort((a,b)=>a.order-b.order);let F=[],X={},IMG=[],BY={},RAW='',H=new Map(),GEO=JSON.parse(JSON.stringify(Ds[0].GEO));
+ for(const d of Ds){const off=IMG.length;F=F.concat(d.F);Object.assign(X,d.X);for(const m of d.IMG)IMG.push(m);for(const k in d.BY)BY[k]=d.BY[k].map(i=>i+off);RAW+=d.RAW;for(const[a,b]of d.HIST)H.set(a,b)}
+ const used=new Set(F.map(f=>f.z)),zm={},ZN=[];GEO.ZN.forEach((z,i)=>{if(used.has(i)){zm[i]=ZN.length;ZN.push(z)}});
+ const mu=new Set(ZN.map(z=>z[1])),mm={},MC=[];GEO.MC.forEach((n,i)=>{if(mu.has(i)){mm[i]=MC.length;MC.push(n)}});
+ ZN.forEach(z=>z[1]=mm[z[1]]);F.forEach(f=>f.z=zm[f.z]);GEO.ZN=ZN;GEO.MC=MC;
+ return{RAW,F,X,IMG,BY,GEO,HIST:[...H],SUB:F.length+' falesie in '+MC.join(', '),G:Ds.map(d=>d.guide+' ('+d.F.length+')')}}
+$('file').onchange=async e=>{const files=[...e.target.files];if(!files.length)return;$('msg').textContent='Importo… attendi.';
+ try{for(const file of files){const D=JSON.parse(await file.text());if(!D.guide||!D.RAW||!D.F)throw file.name;await idb('readwrite',s=>s.put(D,'g:'+D.guide))}
+  await idb('readwrite',s=>s.delete('dati'));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();location.reload()}
+ catch(x){$('msg').textContent='Non riesco a importare '+(typeof x=='string'?x:'il file')+'. Scegli i file JSON delle guide.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-idb('readonly',s=>s.get('dati')).then(D=>{if(!D){$('empty').hidden=false;return}$('app').hidden=false;start(D)}).catch(()=>{$('empty').hidden=false;$('msg').textContent='Questo browser non permette di salvare i dati. Prova fuori dalla navigazione privata.'});
+(async()=>{try{const ks=(await idb('readonly',s=>s.getAllKeys())).filter(k=>String(k).startsWith('g:'));
+ if(!ks.length){const old=await idb('readonly',s=>s.get('dati'));if(old&&old.RAW){$('app').hidden=false;$('gl').textContent='Dati vecchi: importa i file JSON delle guide.';start(old);return}$('empty').hidden=false;return}
+ const Ds=[];for(const k of ks)Ds.push(await idb('readonly',s=>s.get(k)));const M=merge(Ds);$('app').hidden=false;$('gl').textContent='Guide caricate: '+M.G.join(', ')+'.';start(M)}
+ catch(x){$('empty').hidden=false;$('msg').textContent='Questo browser non permette di salvare i dati. Prova fuori dalla navigazione privata.'}})();
 </script></body></html>
