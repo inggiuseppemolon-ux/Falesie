@@ -85,10 +85,10 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 <div class="row chk">
 <label><input type="checkbox" id="frain"> ha piovuto da poco</label><label><input type="checkbox" id="fkid"> con bambini</label><label><input type="checkbox" id="fbeg"> con principianti</label><label><input type="checkbox" id="fquiet"> poca gente</label><label><input type="checkbox" id="fbolt"> buona chiodatura</label><label><input type="checkbox" id="fpol"> roccia poco unta</label><button type="button" id="freset">Azzera</button>
 </div>
-<p class="mut" id="fcount" aria-live="polite"></p>
+<p class="mut" id="fcount" aria-live="polite"></p><h3 id="resh" style="margin:10px 0 6px">Falesie adatte</h3><div id="res"></div>
 <p class="mut">Il meteo non è in tempo reale: controlla le previsioni e scegli la giornata. Sole del mattino o del pomeriggio è dedotto dall'esposizione. Sono escluse dal conteggio le vie con avvisi (chiodatura vecchia, schiodate, vegetazione).</p></section>
 <div class="two">
-<section class="box"><div id="zones" style="display:grid;gap:6px;margin-bottom:8px"></div><svg id="map" viewBox="0 0 500 440" aria-label="Mappa schematica delle falesie"></svg><p class="mut">Mappa schematica dell'Italia con le falesie raggruppate per area e zona: tocca l'area o la zona per ingrandire, poi un numero. Le posizioni sono indicative.</p><div class="row" id="list"></div><h3 id="resh" style="margin:14px 0 6px">Falesie adatte</h3><div id="res"></div></section>
+<section class="box"><svg id="map" viewBox="0 0 500 440" aria-label="Mappa schematica delle falesie"></svg><div id="zones" style="display:grid;gap:6px;margin:8px 0"></div><p class="mut">Mappa schematica dell'Italia con le falesie raggruppate per area e zona: tocca l'area o la zona per ingrandire, poi un numero. Le posizioni sono indicative.</p><div class="row" id="list"></div></section>
 <section class="box" id="card"></section>
 </div>
 <section class="box">
@@ -108,7 +108,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 </main>
 <dialog id="zoom"><form method="dialog"><button>Chiudi</button></form><div class="scroll"><img id="big" alt="Schizzo ingrandito" onclick="this.classList.toggle('full')"></div></dialog>
 </div>
-<p style="max-width:1080px;margin:0 auto;padding-bottom:30px"><label class="imp">Importa o aggiorna i dati<input type="file" id="file" accept=".json,application/json" multiple hidden></label> <span id="msg" role="status"></span><br><small id="gl"></small> <small>· versione app 6</small></p>
+<p style="max-width:1080px;margin:0 auto;padding-bottom:30px"><label class="imp">Importa o aggiorna i dati<input type="file" id="file" accept=".json,application/json" multiple hidden></label> <span id="msg" role="status"></span><br><small id="gl"></small> <small>· versione app 10</small></p>
 <script>
 function start(D){const {RAW,F,X,IMG,BY,GEO}=D;document.getElementById('sub').textContent=D.SUB;
 
@@ -160,7 +160,7 @@ function drawMap(){const m=$('map');m.setAttribute('class','lv'+lvl);
  const r1=el('div',null,'row'),r2=el('div',null,'row');
  r1.append(chip('Italia',lvl==0,()=>go(0)),...MC.map((n,i)=>chip(n,lvl>=1&&mac==i&&lvl==1,()=>go(1,i))));
  if(lvl>=1)r2.append(...ZN.map((z,i)=>z[1]==mac?chip(z[0],lvl==2&&zone==i,()=>go(2,mac,i),i):null).filter(Boolean));
- r2.style.minHeight=r2h()+'px';$('zones').replaceChildren(r1,r2);
+ r2.style.alignContent='flex-start';r2.style.alignItems='flex-start';$('zones').replaceChildren(r1,r2);
  const fs=F.filter(f=>zoneOf(f)==zone);
  $('list').replaceChildren(...(lvl==2?fs.map(f=>{const b=el('button',f.n+' '+f.name);b.type='button';b.setAttribute('aria-pressed',f.id==cur);b.onclick=()=>pick(f.id);return b}):[el('p','Scegli un\'area e poi una zona per ingrandire la mappa e vedere l\'elenco delle falesie.','mut')]))}
 function pick(id){cur=id;zone=zoneOf(F.find(f=>f.id==id));mac=ZN[zone][1];cs=null;$('q').value='';lvl=2;card();secs();draw();animateTo(viewFor())}
@@ -237,7 +237,7 @@ function find(){const v=i=>$(i).value,c=i=>$(i).checked;let lo=+v('flo'),hi=+v('
  $('fcount').textContent=out.length?out.length+(out.length==1?' falesia adatta':' falesie adatte')+', ordinate per numero di vie nel tuo grado':'Nessuna falesia con tutti questi filtri. Togline uno.';
  $('res').replaceChildren(...out.map(({f,x,n})=>{const b=el('button');b.type='button';
   b.append(el('b',f.n+' '+f.name));b.title=n+(n==1?' via':' vie')+' tra '+G[lo]+' e '+G[hi];
-  b.onclick=()=>{$('lo').value=lo;$('hi').value=hi;$('safe').checked=true;pick(f.id);$('card').scrollIntoView({behavior:'smooth'})};return b}));
+  b.onclick=()=>{$('lo').value=lo;$('hi').value=hi;$('safe').checked=true;pick(f.id);$('map').closest('section').scrollIntoView({behavior:'smooth',block:'start'})};return b}));
  okIds=new Set(out.map(o=>o.f.id));drawMap()}
 IDS.forEach(i=>$(i).oninput=find);
 $('freset').onclick=()=>{IDS.forEach(i=>{const e=$(i);if(e.type=='checkbox')e.checked=false});$('flo').value=0;$('fhi').value=G.length-1;$('fday').value='';$('fora').value='';$('fwalk').value='99';find()};
