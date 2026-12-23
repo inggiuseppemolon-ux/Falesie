@@ -79,7 +79,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 <div class="fg">
 <label>Grado da <select id="flo"></select></label><label>a <select id="fhi"></select></label>
 <label>Giornata <select id="fday"><option value="">qualsiasi</option><option value="freddo">fredda, inverno</option><option value="mite">mite, mezza stagione</option><option value="caldo">calda, estate</option></select></label>
-<label>Quando scali <select id="fora"><option value="">tutto il giorno</option><option value="m">mattina</option><option value="p">pomeriggio</option></select></label>
+<label>Sole sulla parete <select id="fsl"><option value="">qualsiasi</option><option value="s">al sole (sud)</option><option value="h">sole mezza giornata (est, ovest)</option><option value="o">all'ombra (nord)</option></select></label><label>Quando scali <select id="fora"><option value="">tutto il giorno</option><option value="m">mattina</option><option value="p">pomeriggio</option></select></label>
 <label>Avvicinamento <select id="fwalk"><option value="99">qualsiasi</option><option value="10">fino a 10 min</option><option value="15">fino a 15 min</option><option value="30">fino a 30 min</option></select></label>
 </div>
 <div class="row chk">
@@ -108,7 +108,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 </main>
 <dialog id="zoom"><form method="dialog"><button>Chiudi</button></form><div class="scroll"><img id="big" alt="Schizzo ingrandito" onclick="this.classList.toggle('full')"></div></dialog>
 </div>
-<p style="max-width:1080px;margin:0 auto;padding-bottom:30px"><label class="imp">Importa o aggiorna i dati<input type="file" id="file" accept=".json,application/json" multiple hidden></label> <span id="msg" role="status"></span><br><small id="gl"></small> <small>· versione app 10</small></p>
+<p style="max-width:1080px;margin:0 auto;padding-bottom:30px"><label class="imp">Importa o aggiorna i dati<input type="file" id="file" accept=".json,application/json" multiple hidden></label> <span id="msg" role="status"></span><br><small id="gl"></small> <small>· versione app 11</small></p>
 <script>
 function start(D){const {RAW,F,X,IMG,BY,GEO}=D;document.getElementById('sub').textContent=D.SUB;
 
@@ -196,7 +196,7 @@ m.addEventListener('keydown',e=>{const st=vb[2]*.15,a={ArrowLeft:[-st,0],ArrowRi
 })();lvl=0;setVB(viewFor());addEventListener('resize',()=>vb&&setVB(vb));
 function card(){const f=F.find(f=>f.id==cur),c=$('card');c.replaceChildren();
  c.append(el('div',f.area,'mut'),el('h2',f.name));
- const dl=el('dl');[['Quota',f.alt||'–'],['Esposizione',f.esp],['Avvicinamento',f.avv],['Quando',f.per],['Famiglie',f.fam],['Roccia','Calcare']].forEach(([a,b])=>dl.append(el('dt',a),el('dd',b)));
+ const dl=el('dl');[['Quota',f.alt||'–'],['Esposizione',f.esp],...(solar(f).tx?[['Sole (dall\'esposizione)',solar(f).tx]]:[]),['Avvicinamento',f.avv],['Quando',f.per],['Famiglie',f.fam],['Roccia','Calcare']].forEach(([a,b])=>dl.append(el('dt',a),el('dd',b)));
  c.append(dl,el('h3','Storia e carattere'),el('p',f.st),el('h3','Accesso'),el('p',f.acc));
  const rs=R.filter(r=>!r.ext&&r.f==cur),k=['3','4','5','6','7','8'],n=k.map(d=>rs.filter(r=>r.g[0][0]==d).length),mx=Math.max(...n);
  const bars=el('div',null,'bars');k.forEach((d,i)=>{const w=el('div',n[i]||'');const b=el('i');b.style.height=(n[i]/mx*55)+'px';w.append(b,el('span',d+'° gr.'));bars.append(w)});
@@ -223,14 +223,16 @@ function draw(){const q=$('q').value.trim().toLowerCase(),lo=+$('lo').value,hi=+
 D.HIST.forEach(([a,b])=>$('hist').append(el('dt',a),el('dd',b)));
 card();secs();draw();
 for(const[id,d] of [['flo',0],['fhi',G.length-1]]){G.forEach((g,i)=>$(id).add(new Option(g,i)));$(id).value=d}
-const IDS=['flo','fhi','fday','fora','fwalk','frain','fkid','fbeg','fquiet','fbolt','fpol'];
+const IDS=['flo','fhi','fday','fora','fsl','fwalk','frain','fkid','fbeg','fquiet','fbolt','fpol'];
+function solar(f){const e=(f.esp||'').toLowerCase(),N=/nord/.test(e),S=/sud/.test(e),E=/(^|[^v])est/.test(e),O=/ovest/.test(e);if(!(N||S||E||O))return{sl:'',tx:''};if(S&&!N)return{sl:'s',tx:'Sole per gran parte del giorno: ideale in inverno e mezza stagione, caldo d\'estate.'};if(N&&!S)return{sl:'o',tx:'Poco sole: fresca, adatta alle giornate calde.'};return{sl:'h',tx:E&&!O?'Sole la mattina, ombra dal primo pomeriggio.':O&&!E?'Ombra la mattina, sole dal pomeriggio.':'Sole solo in parte della giornata.'}}
+function xd(f){const x=X[f.id];if(+f.n<43)return x;const e=(f.esp||'').toLowerCase(),N=/nord/.test(e),S=/sud/.test(e),E=/(^|[^v])est/.test(e),O=/ovest/.test(e);if(!(N||S||E||O))return x;const a=parseInt((f.alt||'').replace(/\D/g,''))||0;let sea;if(S&&!N)sea=['freddo','mite'].concat(a>=1200?['caldo']:[]);else if(N&&!S)sea=['mite','caldo'];else sea=['mite'].concat(E||a>=900?['caldo']:[]);if(a>=1600){sea=sea.filter(q=>q!='freddo');if(!sea.includes('caldo'))sea.push('caldo')}let sun=(E?'m':'')+(O?'p':'');if(S)sun='mp';return Object.assign({},x,{sea,sun})}
 function find(){const v=i=>$(i).value,c=i=>$(i).checked;let lo=+v('flo'),hi=+v('fhi');if(lo>hi)[lo,hi]=[hi,lo];
  const day=v('fday'),ora=v('fora'),out=[];
- for(const f of F){const x=X[f.id];
+ for(const f of F){const x=xd(f);
   const n=R.filter(r=>!r.ext&&r.f==f.id&&!r.w&&r.g.some(g=>val(g)>=lo&&val(g)<=hi)).length;
   // col caldo si cerca l'ombra, col freddo il sole
-  const sunny=!ora||x.sun.includes(ora),sunOk=!ora||!day||day=='mite'||(day=='freddo'?sunny:!x.sun.includes(ora));
-  if(!n||(day&&!x.sea.includes(day))||!sunOk||x.min>+v('fwalk')||(c('frain')&&!x.dry)||(c('fkid')&&f.fam!='Sì')||(c('fbeg')&&!x.beg)||(c('fquiet')&&x.st[2]<3)||(c('fbolt')&&x.st[1]<3)||(c('fpol')&&x.st[3]>2))continue;
+  const sunny=!ora||x.sun.includes(ora),sunOk=!ora||!day||(day=='caldo'?!x.sun.includes(ora):sunny);
+  if(!n||(day&&!x.sea.includes(day))||(v('fsl')&&solar(f).sl!=v('fsl'))||!sunOk||x.min>+v('fwalk')||(c('frain')&&!x.dry)||(c('fkid')&&f.fam!='Sì')||(c('fbeg')&&!x.beg)||(c('fquiet')&&x.st[2]<3)||(c('fbolt')&&x.st[1]<3)||(c('fpol')&&x.st[3]>2))continue;
   if(day=='caldo'&&f.id=='marciaga'&&ora=='m')continue;
   out.push({f,x,n})}
  out.sort((a,b)=>b.n-a.n||b.x.st[0]-a.x.st[0]);
@@ -240,7 +242,7 @@ function find(){const v=i=>$(i).value,c=i=>$(i).checked;let lo=+v('flo'),hi=+v('
   b.onclick=()=>{$('lo').value=lo;$('hi').value=hi;$('safe').checked=true;pick(f.id);$('map').closest('section').scrollIntoView({behavior:'smooth',block:'start'})};return b}));
  okIds=new Set(out.map(o=>o.f.id));drawMap()}
 IDS.forEach(i=>$(i).oninput=find);
-$('freset').onclick=()=>{IDS.forEach(i=>{const e=$(i);if(e.type=='checkbox')e.checked=false});$('flo').value=0;$('fhi').value=G.length-1;$('fday').value='';$('fora').value='';$('fwalk').value='99';find()};
+$('freset').onclick=()=>{IDS.forEach(i=>{const e=$(i);if(e.type=='checkbox')e.checked=false});$('flo').value=0;$('fhi').value=G.length-1;$('fday').value='';$('fora').value='';$('fsl').value='';$('fwalk').value='99';find()};
 find();
 
 }
